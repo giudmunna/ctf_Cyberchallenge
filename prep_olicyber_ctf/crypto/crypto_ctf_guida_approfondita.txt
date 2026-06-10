@@ -1,0 +1,143 @@
+================================================================================
+CRYPTO — GUIDA APPROFONDITA PER CTF (RSA, modulare, XOR, classici, hash)
+Riferimento corso: cartella cripto + Corso_Crittografia_Unito.pdf
+================================================================================
+Solo challenge / laboratori autorizzati.
+================================================================================
+
+--------------------------------------------------------------------------------
+1) ARITMETICA MODULARE (PYTHON)
+--------------------------------------------------------------------------------
+
+  pow(a, e, n)          # (a**e) % n , veloce anche per esponenti grandi
+  pow(a, -1, m)         # inverso modulare di a mod m (se gcd(a,m)==1)
+  divmod(a, b)          # quoziente e resto
+
+Esempio (resto di un prodotto):
+
+  >>> pow(7, 300, 13)   # 7^300 mod 13
+
+Teorema di Fermat (p primo, a non multiplo di p): a^(p-1) ≡ 1 (mod p)
+Utile per ridurre esponenti enormi mod p.
+
+
+--------------------------------------------------------------------------------
+2) RSA — RICAPITOLAZIONE OPERATIVA
+--------------------------------------------------------------------------------
+
+Parametri pubblici: (n, e). Cifrato: c = m^e mod n.
+Decifrato: m = c^d mod n con d inverso di e mod φ(n), φ = (p-1)(q-1) se n=pq.
+
+Se conosci p e q:
+
+  import gmpy2  # opzionale, veloce
+  phi = (p-1)*(q-1)
+  d = pow(e, -1, phi)
+  m = pow(c, d, n)
+
+Se hai solo n piccolo: fattorizzazione con sympy.factorint(n) o sage.
+
+
+--------------------------------------------------------------------------------
+3) ATTACCHI RSA FREQUENTI IN CTF
+--------------------------------------------------------------------------------
+
+--- 3.1 e molto piccolo (e=3) e messaggio corto ---
+
+Se m^e < n, allora c = m^e in Z (non “wrap” modularmente): m = radice e-esima intera di c.
+In Python: gmpy2.iroot(c, e) oppure approcci con sympy.
+
+--- 3.2 stesso messaggio, stesso e, moduli diversi (Håstad broadcast) ---
+
+Tre cifrati c_i = m^e mod n_i con stesso m ed e=3: CRT per ricostruire M=m^3.
+
+--- 3.3 fattori deboli / n riusato ---
+
+Stesso p in due n diversi: gcd(n1, n2) rivela p.
+
+--- 3.4 e ed gcd(e, φ(n)) ≠ 1 (RSA “rotto” in CTF) ---
+
+A volte serve generalizzazione (non copriamo tutti i casi qui): cerca writeup RSA
+“multi-prime” o e non coprimo.
+
+--- 3.5 Padding / Bleichenbacher / Oracle ---
+
+Se la challenge parla di PKCS#1 v1.5 e server che risponde “padding valido/no”:
+è un padding oracle (argomento avanzato; segui writeup mirati).
+
+
+--------------------------------------------------------------------------------
+4) XOR — PATTERN DA CTF
+--------------------------------------------------------------------------------
+
+--- 4.1 Single-byte XOR ---
+
+Bruteforce 256 chiavi; score con frequenza lettere italiano/inglese (etaoin…).
+
+--- 4.2 XOR con chiave ripetuta (lunghezza L nota o stimata) ---
+
+Spezza il ciphertext in blocchi di L e XOR tra colonne per annullare la chiave
+(Kasiski / Hamming distance per stimare L).
+
+--- 4.3 Known plaintext ---
+
+Se conosci inizio del plaintext (es. "flag{" ):
+
+  key_byte = cipher_byte ^ plain_byte
+
+
+--------------------------------------------------------------------------------
+5) CIFRARI CLASSICI (CR_* nel corso)
+--------------------------------------------------------------------------------
+
+  - Sostituzione monoalfabetica: analisi frequenze, CyberChef “substitute”.
+  - Vigenère: Kasiski, Babbage-Kasiski, autocorrelazione per periodo.
+  - Base64/hex: sempre controlla se è solo encoding.
+
+
+--------------------------------------------------------------------------------
+6) HASH IN CTF (uso tipico, non “rompere SHA256”)
+--------------------------------------------------------------------------------
+
+  - Confronto debole: == in PHP con stringhe “0e…” magiche (storico).
+  - Length extension (hash tipo Merkle–Damgård: MD5, SHA1): se MAC = H(secret||msg)
+    con secret sconosciuto ma noto msg, a volte estendibile (hash_extender, hashpump).
+  - Collisioni MD5: ancora in challenge “file diversi, stesso hash” (format stringing).
+
+
+--------------------------------------------------------------------------------
+7) MAC / FIRME (CR_3.2 / CR_3.3 — concetti)
+--------------------------------------------------------------------------------
+
+  - HMAC corretto ≠ H(k||m) naive.
+  - Firma digitale: non “decifri” la firma; verifichi con chiave pubblica.
+
+
+--------------------------------------------------------------------------------
+8) DIFFIE–HELLMAN / LOG DISCRETO (CR_2.1 — idee)
+--------------------------------------------------------------------------------
+
+Se p è piccolo o ha proprietà deboli (smooth p-1): Pohlig–Hellman (sage).
+Parametri generici da log: verifica ordine sottogruppo, attacchi small subgroup.
+
+
+--------------------------------------------------------------------------------
+9) STEGANOGRAFIA E MISC (COLLEGAMENTO)
+--------------------------------------------------------------------------------
+
+Vedi file steganografia_e_forensics_guida.txt nella stessa cartella crypto/.
+
+
+--------------------------------------------------------------------------------
+10) STRUMENTI
+--------------------------------------------------------------------------------
+
+  - Python: sympy, gmpy2, pycryptodome (Crypto.Util.number.long_to_bytes, …)
+  - sage (notebook) per DH/ECC/discrete log
+  - CyberChef, RsaCtfTool (se installabile e regolamento lo consente)
+  - z3-solver per constraint su flag parzialmente nota (reverse+crypto ibridi)
+
+
+================================================================================
+FINE GUIDA
+================================================================================

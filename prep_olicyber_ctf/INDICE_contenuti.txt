@@ -1,0 +1,54 @@
+================================================================================
+INDICE — prep_olicyber_ctf (~/Downloads/prep_olicyber_ctf/)
+Struttura per argomento: apri la cartella che ti serve.
+================================================================================
+
+Ambiente Python (già installabile con script):
+  setup/installa_ambiente_ctf.sh    → crea .venv/ nella radice di prep_olicyber_ctf
+  Attivazione:  source .venv/bin/activate
+
+setup/
+  00_INSTALLAZIONE_SOFTWARE_E_LIBRERIE.txt
+  checklist_pre_gara.txt
+  strategia_e_gestione_tempo_in_gara.txt
+  installa_ambiente_ctf.sh
+
+web/
+  sql_injection_guida.txt
+  path_traversal_e_file_disclosure_guida.txt
+  ssrf_guida.txt
+  command_injection_guida.txt
+  xss_csrf_client_side_guida.txt
+  logic_vulnerabilities_guida.txt
+  template_web_requests.py
+  template_http_idor_range.py          # enum ID su parametro GET
+  template_http_param_probe.py        # lista payload su un parametro
+
+crypto/
+  crypto_e_teoria_numeri_promemoria.txt
+  crypto_ctf_guida_approfondita.txt
+  steganografia_e_forensics_guida.txt
+  template_crypto_rsa_pow.py
+  template_encoding_xor_hex.py
+  template_rsa_con_fattori_noti.py     # RSA con p,q noti
+  template_xor_bruteforce_1byte.py
+  template_long_bytes.py               # bytes_to_long / long_to_bytes
+
+binary_reverse/
+  binary_reverse_comandi_rapidi.txt
+  reverse_workflow_r2_ghidra_gdb.txt
+  pwn_exploit_guida_approfondita.txt
+  template_pwntools_connessione.py
+  template_cyclic_offset_pwntools.py   # offset con cyclic/cyclic_find
+
+rete/
+  rete_ctf_pcap_e_enum_guida.txt
+  template_scapy_sniff_minimo.py
+  template_pcap_tcp_streams_scapy.py   # estrae payload TCP da .pcap
+
+riferimenti/
+  riferimento_PDF_nella_radice_del_corso.txt
+
+================================================================================
+Materiale PDF originale: ../ctf_Cyberchallenge-main/
+================================================================================

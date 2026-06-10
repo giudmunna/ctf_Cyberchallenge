@@ -1,0 +1,39 @@
+================================================================================
+BINARY / REVERSE — COMANDI RAPIDI (da "Radare2 presentation" + Corso_Software_Unito)
+================================================================================
+
+strings
+  strings -n 8 percorso_binario
+  strings -d percorso_binario          # solo sezione dati (GNU strings)
+
+objdump
+  objdump -h file                      # header sezioni
+  objdump -d file                      # disassembly (sezione .text tipica)
+  objdump -s -j .rodata file           # dump sezione read-only
+
+readelf
+  readelf -h file                      # ELF header
+  readelf -l file                      # program headers
+  readelf -s file                      # symbol table
+
+radare2 (r2)
+  r2 file
+  aaa                                  # analisi completa (all)
+  afl                                  # lista funzioni
+  pdf @ sym.main                       # disasm di main (nome può variare)
+  iz / izz                             # stringhe
+
+Approfondimenti nella stessa cartella:
+  - reverse_workflow_r2_ghidra_gdb.txt   (workflow statico/dinamico)
+  - pwn_exploit_guida_approfondita.txt   (stack, checksec, libc leak, format string)
+
+gdb
+  gdb ./binario
+  start / run arg1 arg2
+  disas main
+  break *0x...
+  ni / si                              # next / step instruction
+
+================================================================================
+Solo binari forniti dalla CTF o tue compilazioni.
+================================================================================

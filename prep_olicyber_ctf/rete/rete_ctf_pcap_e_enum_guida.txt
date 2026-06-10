@@ -1,0 +1,102 @@
+================================================================================
+RETE — PCAP, WIRESHARK/TSHARK, ENUMERAZIONE (CTF / LAB)
+Riferimento: Corso_Netwotk_Unito + cartella network del corso
+================================================================================
+Solo traffico di laboratorio o file pcap forniti dalla challenge.
+================================================================================
+
+--------------------------------------------------------------------------------
+1) OBIETTIVI TIPICI “NETWORK” IN CTF
+--------------------------------------------------------------------------------
+
+  - Ritrovare credenziali o flag in traffico chiaro (HTTP, FTP, Telnet).
+  - Seguire una sessione TCP (stream) e ricostruire file (es. export da HTTP).
+  - Identificare host/porta interna da indizi (SYN scan in pcap, errori DNS).
+  - Analisi protocolli custom (lunghezze campi, magic bytes).
+
+
+--------------------------------------------------------------------------------
+2) WIRESHARK — DISPLAY FILTER UTILI
+--------------------------------------------------------------------------------
+
+  http                           # solo pacchetti HTTP decodificati
+  http.request.method == "POST"
+  tcp.port == 4444
+  ip.addr == 192.168.1.10
+  dns.qry.name contains "flag"
+  frame contains "flag{"
+
+Per seguire conversazione:
+  Click destro pacchetto → Follow → TCP Stream (o UDP).
+
+
+--------------------------------------------------------------------------------
+3) TSHARK (CLI) — ESEMPI
+--------------------------------------------------------------------------------
+
+  tshark -r capture.pcap -Y http -T fields -e http.file_data
+
+  tshark -r capture.pcap -q -z follow,tcp,ascii,0
+
+  tshark -r capture.pcap -Y "dns.flags.response == 0" -T fields -e dns.qry.name
+
+Export oggetti HTTP (file da pcap):
+
+  tshark -r capture.pcap --export-objects http,directory_output/
+
+
+--------------------------------------------------------------------------------
+4) TCPDUMP — CATTURA RAPIDA (SU INTERFACCIA)
+--------------------------------------------------------------------------------
+
+  sudo tcpdump -i eth0 -w out.pcap port not 22
+
+Riproduzione:
+
+  tcpdump -r out.pcap -n -A 'tcp port 80'
+
+
+--------------------------------------------------------------------------------
+5) ENUMERAZIONE SERVIZI (FUORI DAL PCAP, SU TARGET AUTORIZZATO)
+--------------------------------------------------------------------------------
+
+  nmap -sV -p- TARGET          # versioni (-sV lento ma informativo)
+  nmap -sC TARGET              # script default
+
+Banner grabbing manuale:
+
+  nc TARGET PORTA
+
+
+--------------------------------------------------------------------------------
+6) DECODIFICHE COMUNI NEL TRAFFICO
+--------------------------------------------------------------------------------
+
+  - Basic Auth in HTTP: header Authorization: Basic base64(user:pass)
+  - Cookie di sessione in chiaro su HTTP (non HTTPS) — scenario didattico
+  - FTP: USER/PASS in chiaro
+
+
+--------------------------------------------------------------------------------
+7) SCAPY (COLLEGAMENTO)
+--------------------------------------------------------------------------------
+
+Vedi template_scapy_sniff_minimo.py nella stessa cartella rete/ per sniff minimo.
+Per invio pacchetti custom servono permessi elevati e competizione che lo consenta.
+
+
+--------------------------------------------------------------------------------
+8) WORKFLOW SU PCAP IN GARA
+--------------------------------------------------------------------------------
+
+  1) Statistiche → Protocol Hierarchy (Wireshark): capisci cosa c’è.
+  2) Cerca stringhe “flag”, “password”, “Authorization”.
+  3) Follow TCP stream su flussi con più byte.
+  4) Export objects (HTTP, SMB…) se presenti.
+  5) Se c’è TLS: serve chiave in wireshark (KEYLOGFILE) solo se la challenge fornisce
+     il segreto — altrimenti è traffico non decifrabile.
+
+
+================================================================================
+FINE GUIDA
+================================================================================

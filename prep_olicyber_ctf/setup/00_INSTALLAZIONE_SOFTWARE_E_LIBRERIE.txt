@@ -1,0 +1,69 @@
+================================================================================
+PREPARAZIONE CTF / OLICYBER — SOFTWARE E COMANDI DI INSTALLAZIONE
+Sistema di riferimento: Debian / Kali Linux (apt). Adatta i nomi dei pacchetti se usi altre distro.
+Usa solo in ambienti autorizzati (lab, CTF, macchine tue).
+================================================================================
+
+--- Installazione automatica IN QUESTA CARTELLA (consigliato) ---
+# Crea prep_olicyber_ctf/.venv e installa via pip le librerie principali:
+bash setup/installa_ambiente_ctf.sh
+
+# Poi attiva l ambiente prima di usare i template .py:
+source .venv/bin/activate
+
+# (La cartella .venv può essere aggiunta al .gitignore se versioni il progetto.)
+sudo apt update
+sudo apt upgrade -y
+
+--- Strumenti di rete e cattura traffico ---
+sudo apt install -y wireshark tshark tcpdump netcat-openbsd socat nmap curl wget dnsutils whois
+
+--- Analisi file / reverse / binary (allineato a "Radare2 presentation" + modulo software) ---
+sudo apt install -y binutils file radare2 gdb
+# Ghidra (opzionale): su alcune distro è pacchetto separato
+sudo apt install -y ghidra 2>/dev/null || echo "Se ghidra non è in apt, scarica da https://ghidra-sre.org/"
+
+--- Compilazione e librerie per exploit / pwn ---
+sudo apt install -y build-essential gcc g++ make cmake pkg-config \
+  libssl-dev libffi-dev python3-dev python3-pip python3-venv \
+  patchelf libc6-dbg gdb-multiarch
+
+--- Python: ambiente virtuale (alternativa generica in home) ---
+python3 -m venv ~/ctf-venv
+source ~/ctf-venv/bin/activate
+pip install --upgrade pip wheel setuptools
+
+--- Stessa cosa già fatta in prep_olicyber_ctf/.venv dallo script setup/installa_ambiente_ctf.sh ---
+
+--- Librerie Python molto usate in CTF ---
+pip install pwntools requests beautifulsoup4 lxml pycryptodome \
+  gmpy2 sympy z3-solver pillow numpy capstone unicorn
+
+# Note:
+# - pwntools: connessioni remote, packing, shellcraft (modulo pwn/software)
+# - pycryptodome / sympy / gmpy2: crittografia (RSA, mod, ecc.)
+# - z3-solver: constraint solving (reverse, crypto)
+# - capstone/unicorn: disasm/emulazione da script (opzionale)
+
+--- Steganografia e misc ---
+sudo apt install -y steghide exiftool binwalk foremost sleuthkit \
+  ffmpeg imagemagick zsteg
+
+--- Web (Burp, browser) ---
+sudo apt install -y burpsuite firefox-esr 2>/dev/null || sudo apt install -y burpsuite firefox
+# CyberChef e Request Catcher sono servizi web (nessuna apt):
+#   https://cyberchef.org/
+#   https://requestcatcher.com/
+
+--- Docker (reti / lab come da materiale NS Docker) ---
+sudo apt install -y docker.io docker-compose-plugin
+sudo usermod -aG docker "$USER"
+# Riavvio sessione necessario per gruppo docker.
+
+--- comandi utili post-installazione ---
+# verifica versioni
+python3 --version && pip --version && gdb --version | head -1 && r2 -v
+
+================================================================================
+FINE FILE
+================================================================================

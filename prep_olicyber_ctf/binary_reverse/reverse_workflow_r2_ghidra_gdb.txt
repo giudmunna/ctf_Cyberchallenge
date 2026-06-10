@@ -1,0 +1,94 @@
+================================================================================
+REVERSE ENGINEERING — WORKFLOW (R2, GHIDRA, GDB)
+Riferimento: Corso_Software_Unito + “Radare2 presentation”
+================================================================================
+Solo binari autorizzati.
+================================================================================
+
+--------------------------------------------------------------------------------
+1) PRIMA COSA: COSA STO ANALIZZANDO?
+--------------------------------------------------------------------------------
+
+  file binario
+  strings -n 8 binario | less
+
+Cerca: "flag", "password", "correct", "try again", format string user-friendly.
+
+
+--------------------------------------------------------------------------------
+2) RADARE2 — PERCORSO TIPICO
+--------------------------------------------------------------------------------
+
+  r2 binario
+  aaa                    # analisi (può essere lento; aa per più veloce)
+  afl                    # funzioni
+  pdf @ sym.main         # disassembly main (nome simbolo può variare)
+  pdf @ fcn.00001234     # funzione senza nome simbolico
+  iz                     # stringhe dati
+  izz                    # stringhe tutte (anche sezioni esecuabili)
+  axt @@ sym.imp.*       # xref a import (chi chiama puts?)
+
+Navigazione:
+  VV                     # graph mode
+  tab / hjkl             # muoversi nel grafo
+
+Patch locale (solo lab): wa, wx — attenzione etica.
+
+
+--------------------------------------------------------------------------------
+3) GHIDRA — PERCORSO TIPICO
+--------------------------------------------------------------------------------
+
+  - New Project → import binary → analyze (default OK)
+  - Window “Symbol Tree” → Functions → entry / main
+  - Decompiler window: pseudoc-C (spesso più leggibile dell’asm)
+  - Cerca stringhe: Search → For Strings
+  - XREF: click destro su simbolo → Show References to
+
+
+--------------------------------------------------------------------------------
+4) BINARIO STRIPPED (SENZA SIMBOLI)
+--------------------------------------------------------------------------------
+
+  - Identifica entry (readelf -h)
+  - In r2: afl ordina per dimensione; main spesso tra le più grandi
+  - Stringhe + xref (axt @ str.qualcosa) per raggiungere logica utente
+
+
+--------------------------------------------------------------------------------
+5) GDB — DEBUG DINAMICO
+--------------------------------------------------------------------------------
+
+  gdb ./binario
+  break main
+  run argomenti
+  layout asm              # vista split (se supportata)
+  ni / si                 # istruzione next / step into
+  finish                  # esce dalla funzione corrente
+  info registers
+  telescope 20 rsp        # (gef/pwndbg) vista stack
+
+Watchpoint su variabile globale (se indirizzo noto):
+
+  watch *(int*)0x404040
+
+
+--------------------------------------------------------------------------------
+6) CONFRONTO STATICO VS DINAMICO
+--------------------------------------------------------------------------------
+
+  Statico (r2/ghidra): capisci algoritmo, costanti, rami.
+  Dinamico (gdb): verifica input/output, stati runtime, anti-debug.
+
+
+--------------------------------------------------------------------------------
+7) ANTI-DEBUG / OFFUSCAMENTO (PANORAMICA)
+--------------------------------------------------------------------------------
+
+In CTF compaiono: ptrace check, timing, calcoli solo runtime.
+Approcci: patch NOP in lab, breakpoint su confronti, z3 su vincoli estratti.
+
+
+================================================================================
+FINE GUIDA
+================================================================================

@@ -1,0 +1,16 @@
+================================================================================
+CHECKLIST PRE-GARA (senza IA durante la competizione)
+================================================================================
+
+[ ] Virtualenv prep: dalla cartella prep_olicyber_ctf esegui  source .venv/bin/activate  (creazione: bash setup/installa_ambiente_ctf.sh)
+[ ] pwntools, requests, pycryptodome installati e testati (import senza errori)
+[ ] Burp configurato; browser con proxy; certificato CA Burp importato se HTTPS
+[ ] CyberChef e Request Catcher aperti nei preferiti jwt.io
+[ ] radare2 / gdb: prova rapida su un binario noto (r2 -A, aaa, pdf @ main)
+[ ] Wireshark/tcpdump: interfaccia e permessi (gruppo wireshark se serve)
+[ ] Appunti: web/; crypto/ (crypto_ctf_guida_approfondita, stego); binary_reverse/ (pwn + reverse workflow); rete/ (pcap); setup/ (strategia)
+[ ] Orologio, regolamento CTF, strumenti vietati/consentiti (sqlmap, bruteforce, ecc.)
+
+================================================================================
+Durante la gara: annota subito IP/porta, formato flag, categorie disponibili.
+================================================================================

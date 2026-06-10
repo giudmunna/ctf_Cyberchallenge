@@ -1,0 +1,69 @@
+================================================================================
+LOGIC / BUSINESS LOGIC — VULNERABILITÀ DA CTF WEB
+Riferimento: WS_2.2 - Logic Vulnerabilities (cartella web del corso)
+================================================================================
+Solo applicazioni di esercitazione / CTF autorizzate.
+================================================================================
+
+--------------------------------------------------------------------------------
+1) COS’È (IN PRATICA)
+--------------------------------------------------------------------------------
+
+Non è SQLi né XSS: è sfruttare regole di dominio implementate male
+(prezzi, saldi, ruoli, limiti di rate, flussi di checkout, “solo admin può…”).
+
+
+--------------------------------------------------------------------------------
+2) PATTERN FREQUENTI
+--------------------------------------------------------------------------------
+
+--- 2.1 Manipolazione di prezzo / quantità ---
+
+  - Quantità negativa o enorme (integer overflow → comportamento strano).
+  - Prezzo inviato dal client in POST invece che calcolato server-side.
+  - Coupon riusabile, stack di sconti non previsti.
+
+--- 2.2 Bypass di ruoli (IDOR) ---
+
+  - ?user_id=2 mentre sei loggato come user 1.
+  - UUID prevedibile o enumerabile.
+  - Cambio metodo HTTP: GET autorizzato, POST non controllato (o viceversa).
+
+--- 2.3 Flusso multi-step ---
+
+  Saltare passaggi: invii direttamente la richiesta del passo 3 senza aver pagato
+  il passo 2 (mancanza di stato server-side).
+
+--- 2.4 Race condition (più raro in CTF entry-level) ---
+
+  Doppia richiesta parallela che supera un limite una sola volta.
+
+
+--------------------------------------------------------------------------------
+3) COME PROCEDERE IN GARA
+--------------------------------------------------------------------------------
+
+  1) Mappa le funzionalità (carrello, profilo, admin, API JSON).
+  2) Confronta risposte tra utenti/ruoli diversi (Burp Comparer).
+  3) Ripeti richieste alterando un parametro alla volta (ID, ruolo, prezzo, step).
+  4) Leggi messaggi di errore: spesso rivelano vincoli o nomi interni.
+
+
+--------------------------------------------------------------------------------
+4) STRUMENTI
+--------------------------------------------------------------------------------
+
+  Burp (Repeater, Intruder leggero se consentito), DevTools (Network).
+
+
+--------------------------------------------------------------------------------
+5) MITIGAZIONE (PER CONTESTO)
+--------------------------------------------------------------------------------
+
+  Controlli server-side su ogni transazione; ID non indovinabili; stato di sessione
+  coerente; test di autorizzazione per ogni endpoint.
+
+
+================================================================================
+FINE GUIDA
+================================================================================

@@ -1,0 +1,31 @@
+================================================================================
+MAPPATURA DEI PDF FUORI DALLE 4 CARTELLE (network, software, web, cripto)
+Cartella: ctf_Cyberchallenge-main
+================================================================================
+
+Corso_Web_Unito.pdf
+  - HTTP, panoramica sicurezza web, classificazione attacchi, strumenti.
+  - Collega al percorso web (WS_*) e all uso di proxy / analisi richieste.
+
+Corso_Netwotk_Unito.pdf
+  - Fondamenti di rete: ISO/OSI, TCP/IP, Ethernet, IP, TCP/UDP, DNS, HTTP, NAT.
+
+Corso_Software_Unito.pdf
+  - Background software: binari, toolchain, architettura x86, gestione memoria.
+  - Prerequisiti: C di base, Python di base.
+
+Corso_Crittografia_Unito.pdf
+  - Teoria dei numeri, aritmetica modulare, logaritmi (base per critto asimmetrica).
+
+Radare2 presentation.pdf
+  - Ghidra, pwntools, radare2, Python; static/dynamic; strings, objdump, readelf.
+
+lezione_venerdi_assente.pdf  e  LezioneWebCC_040326.pdf
+  - XSS vs CSRF; strumenti: Request Catcher, CyberChef, Burp; consigli su JavaScript.
+  - Esempi/nomi challenge citati nel corso; materiale extra: https://xss.challenge.training.hacq.me/
+
+================================================================================
+Durante la gara: niente IA — usa prep_olicyber_ctf come promemoria.
+Guide e template sono suddivisi per argomento (web/, crypto/, binary_reverse/, rete/, setup/);
+elenco completo: ../INDICE_contenuti.txt (nella radice di prep_olicyber_ctf).
+================================================================================

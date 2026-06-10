@@ -1,0 +1,21 @@
+================================================================================
+CRITTOGRAFIA / TEORIA DEI NUMERI — PROMEMORIA (Corso_Crittografia_Unito + cartella cripto)
+================================================================================
+
+Concetti ricorrenti in CTF
+  - Aritmetica modulare: (a * b) mod n, inverso modulare (gcd=1), piccolo teorema di Fermat (p primo): a^(p-1) ≡ 1 (mod p)
+  - Esponenziazione modulare veloce: pow(a, e, n) in Python
+  - RSA (semplificato): n = p*q, ed ≡ 1 (mod φ(n)); c = m^e mod n; m = c^d mod n
+  - Attacchi tipici da CTF: e piccolo, messaggi corti, fattorizzazione debole, padding oracle (contesti specifici)
+
+Strumenti
+  - sage / sympy / gmpy2 (vedi template_crypto_rsa_pow.py)
+  - CyberChef per XOR/base64/hex
+
+Approfondimenti aggiunti nella stessa cartella:
+  - crypto_ctf_guida_approfondita.txt (RSA, XOR, hash, DH, strumenti)
+  - steganografia_e_forensics_guida.txt (misc / immagini / pcap collegato a rete/)
+
+================================================================================
+Esercitati solo su challenge fornite dall organizzatore.
+================================================================================

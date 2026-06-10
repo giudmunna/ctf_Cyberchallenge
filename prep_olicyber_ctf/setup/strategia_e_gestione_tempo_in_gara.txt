@@ -1,0 +1,62 @@
+================================================================================
+STRATEGIA IN GARA — TEMPO, TEAM, DOCUMENTAZIONE (SENZA IA)
+================================================================================
+Complemento a checklist_pre_gara.txt nella stessa cartella setup/.
+================================================================================
+
+--------------------------------------------------------------------------------
+1) PRIMI 10 MINUTI
+--------------------------------------------------------------------------------
+
+  - Leggi regolamento: cosa è vietato (bruteforce massivo, DoS, tooling automatico).
+  - Annota formato flag, URL piattaforma, canale Discord/IRC se c’è supporto.
+  - Suddividi le categorie (web, pwn, crypto, rete, misc) e assegna priorità in base
+    ai punti e alle competenze del team.
+
+
+--------------------------------------------------------------------------------
+2) GESTIONE DELLE CHALLENGE
+--------------------------------------------------------------------------------
+
+  - Una scheda per challenge: nome, punti, IP/porta, note, payload che funzionano.
+  - Se sei bloccato >30–45 minuti su una “media”, passa a un’altra e ritorna dopo
+    (effetto freschezza + parallelismo del team).
+
+
+--------------------------------------------------------------------------------
+3) COSA TENERE APERTO (OFFLINE / PREPARATO)
+--------------------------------------------------------------------------------
+
+  - Cartelle prep: web/, crypto/, binary_reverse/, rete/ (guide in locale).
+  - Virtualenv con pwntools, requests, sympy/gmpy2 già testati.
+  - CyberChef nei preferiti (slide XSS lo citano esplicitamente).
+
+
+--------------------------------------------------------------------------------
+4) DOCUMENTAZIONE “LECITA”
+--------------------------------------------------------------------------------
+
+  - Man pages, help di strumenti (gdb, r2, tshark).
+  - Cheat sheet stampate o in PDF (se il regolamento lo consente).
+  - Codice tuo scritto prima della gara (template .py nella prep).
+
+
+--------------------------------------------------------------------------------
+5) ERRORI DA EVITARE
+--------------------------------------------------------------------------------
+
+  - Non fare rumore su infrastrutture condivise (scan aggressivi fuori target).
+  - Non committare flag o segreti su repo pubblici dopo la gara senza pulizia.
+  - Non assumere che ogni challenge sia “SQLi classica”: rileggi il titolo e i file allegati.
+
+
+--------------------------------------------------------------------------------
+6) DOPO LA GARA
+--------------------------------------------------------------------------------
+
+  - Writeup personale: cosa hai imparato, comandi usati, link alla guida prep aggiornata.
+
+
+================================================================================
+FINE
+================================================================================

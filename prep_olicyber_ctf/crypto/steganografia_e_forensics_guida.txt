@@ -1,0 +1,80 @@
+================================================================================
+STEGANOGRAFIA E FORENSICS “MISC” — GUIDA CTF
+================================================================================
+Solo file / challenge autorizzate.
+================================================================================
+
+--------------------------------------------------------------------------------
+1) METADATI FILE
+--------------------------------------------------------------------------------
+
+  exiftool immagine.jpg          # autore, commenti, GPS, seriali
+  strings -n 6 file.bin          # testo nascosto in binari
+
+Spesso flag in campi “Comment”, “Description”, “Copyright”.
+
+
+--------------------------------------------------------------------------------
+2) DATI APPESI DOPO I MARKER DI FILE (APPENDED DATA)
+--------------------------------------------------------------------------------
+
+Alcuni formati ignorano byte dopo la fine dichiarata:
+
+  binwalk -e file.png
+  binwalk file.zip
+
+  unzip -l allegato.zip
+  7z l file
+
+In Python: cerca sequenze PK\x03\x04 (ZIP) dentro PNG/JPEG.
+
+
+--------------------------------------------------------------------------------
+3) IMMAGINI — CANALI E BIT MENO SIGNIFICATIVI
+--------------------------------------------------------------------------------
+
+  zsteg file.png                 # LSB su PNG/BMP
+  steghide extract -sf img.jpg   # se conosci password (CTF: prova vuota, “password”, nome challenge)
+
+  # Pillow: estrazione bit (schema dipende dalla challenge)
+  # from PIL import Image
+  # px = img.load(); ... XOR di LSB su canali RGB
+
+
+--------------------------------------------------------------------------------
+4) AUDIO / VIDEO
+--------------------------------------------------------------------------------
+
+  ffmpeg -i audio.wav -f ffmetadata -   # metadati
+  sonic-visualiser (GUI) per spettrogramma — spesso flag “disegnate” nello spettro
+
+
+--------------------------------------------------------------------------------
+5) DISCO / MEMORIA (LIVELLO BASE)
+--------------------------------------------------------------------------------
+
+  file immagine.dd               # tipo immagine disco
+  foremost -i dump.bin -o out/   # carving file noti da blob
+
+
+--------------------------------------------------------------------------------
+6) “FORENSICS” DI RETE (COLLEGAMENTO)
+--------------------------------------------------------------------------------
+
+Per pcap vedi ../rete/rete_ctf_pcap_e_enum_guida.txt
+
+
+--------------------------------------------------------------------------------
+7) CHECKLIST RAPIDA
+--------------------------------------------------------------------------------
+
+  [ ] exiftool + strings
+  [ ] binwalk
+  [ ] zsteg / steghide
+  [ ] CyberChef (hex, estrazioni, decompressioni)
+  [ ] Cerca file nascosti in allegati zip (password crack solo se regolamento lo consente)
+
+
+================================================================================
+FINE GUIDA
+================================================================================
