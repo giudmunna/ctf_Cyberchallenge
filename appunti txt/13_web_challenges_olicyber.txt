@@ -1,0 +1,116 @@
+================================================================================
+WEB CHALLENGES OLICYBER (11-16)
+================================================================================
+
+LIBRERIE PRINCIPALI
+--------------------------------------------------------------------------------
+  Libreria              | Funzione                        | Quando
+  ----------------------|---------------------------------|---------------------------
+  requests              | HTTP con cookie/sessioni          | Login, GET/POST, API
+  BeautifulSoup         | Parse HTML/XML                  | Estrae tag, classi, testo
+  urllib.parse.urljoin  | URL relativi → assoluti         | Spider, link completi
+  collections.deque     | Coda FIFO per BFS               | Web spider
+
+  Setup: pip install requests beautifulsoup4 lxml
+
+
+WEB 11 - CSRF TOKEN
+--------------------------------------------------------------------------------
+  Concetto: token usa-e-getta, si aggiorna dopo ogni richiesta.
+
+  Codice:
+    session = requests.Session()
+    resp = session.post(login_url, json=login_data)
+    csrf = resp.json()["csrf"]
+    for i in range(4):
+        resp = session.get(flag_url, params={"index": i, "csrf": csrf})
+        csrf = resp.json()["csrf"]  # AGGIORNA!
+
+  Trappole:
+    ❌ data={} invece di params={} → fa POST invece di GET
+    ❌ Token fisso → fallisce dopo primo GET
+    ✅ Session() salva cookie login automaticamente
+
+
+WEB 13 - LETTERE ROSSE (ELEMENTI EVIDENZIATI)
+--------------------------------------------------------------------------------
+  Concetto: estrai testo da <span class="red">.
+
+  Codice:
+    soup = BeautifulSoup(html, 'html.parser')
+    letters = soup.find_all("span", class_="red")
+    flag = ''.join(letter.get_text(strip=True) for letter in letters)
+
+  Varianti find_all():
+    soup.find_all(class_="highlight")           # qualsiasi tag
+    soup.find_all("a", href=True)                 # link con href
+    soup.find_all(lambda t: "yellow" in t.get('style',''))  # CSS custom
+
+  Trappola: class_="red" (non class="red"), usa strip=True
+
+
+WEB 14 - COMMENTI HTML
+--------------------------------------------------------------------------------
+  Concetto: flag in <!-- POLICYBER{flag} --> invisibile al browser.
+
+  Codice:
+    from bs4 import Comment
+    comments = soup.find_all(string=lambda text: isinstance(text, Comment))
+    for c in comments:
+        print(c.strip())
+
+  Trappole:
+    ❌ soup.find_all('comment') → cerca tag inesistenti
+    ✅ string= + isinstance(text, Comment) → nodi testo COMMENTO
+
+
+WEB 15 - RISORSE ESTERNE (CSS/JS)
+--------------------------------------------------------------------------------
+  Concetto: flag in file CSS/JS linkati, non nell'HTML principale.
+
+  Codice:
+    css = [urljoin(url, link['href']) for link in soup.find_all('link', rel='stylesheet')]
+    js  = [urljoin(url, script['src']) for script in soup.find_all('script', src=True)]
+    for res in css + js:
+        if 'flag{' in requests.get(res).text:
+            print("Flag trovata!", res)
+
+  Selettori:
+    CSS: rel='stylesheet'
+    JS:  src=True (solo script con src)
+    urljoin() risolve href="style.css"
+
+
+WEB 16 - WEB SPIDER BFS
+--------------------------------------------------------------------------------
+  Concetto: esplora per livelli filtrando link rilevanti, anti-loop.
+
+  Codice:
+    from collections import deque
+    queue, visited = deque([BASE_URL]), set()
+    while queue:
+        url = queue.popleft()
+        if url in visited: continue
+        visited.add(url)
+        soup = BeautifulSoup(requests.get(url).text, 'html.parser')
+        h1 = soup.find('h1')
+        if h1 and len(h1.get_text(strip=True)) > 20:
+            print("FLAG:", h1.get_text()); break
+        for a in soup.find_all('a', href=True):
+            if '/page?p=' in a['href']:
+                queue.append(urljoin(url, a['href']))
+
+  Perché funziona:
+    - '/page?p=' evita 99% link inutili
+    - len(h1)>20 = flag probabile (non "Home")
+    - deque + set = BFS senza loop
+
+
+PATTERN UNIVERSALE
+--------------------------------------------------------------------------------
+  Session() → get() → BeautifulSoup → find_all() → estrai
+
+  Errori tipici:
+    - URL relativi senza urljoin
+    - Commenti senza isinstance(Comment)
+    - Token CSRF non aggiornati

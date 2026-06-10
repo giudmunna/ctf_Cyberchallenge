@@ -1,0 +1,92 @@
+================================================================================
+BUFFER OVERFLOW, CANARY, PIE
+================================================================================
+
+1. STRUTTURA STACK (x86-64)
+--------------------------------------------------------------------------------
+  Quando entri in una funzione vulnerabile:
+
+  [ buffer[N] ...................... ]  ← indirizzo più alto
+  [ padding / altri locals ]
+  [ Canary (8 byte random) ]            ← protezione
+  [ Saved RBP (8 byte) ]
+  [ Return Address (8 byte) ]           ← target exploit
+
+  Overflow > N byte sovrascrive: canary → RBP → return address.
+  ret → salta all'indirizzo sovrascritto.
+
+
+2. TECNICHE DI EXPLOIT
+--------------------------------------------------------------------------------
+  Return-to-libc:
+    - Indirizzo system() dalla libc
+    - Indirizzo stringa /bin/sh
+
+  ROP (Return-Oriented Programming):
+    - Gadget già presenti nel programma/libc
+    - Costruisci chain senza shellcode
+
+
+3. STACK CANARY
+--------------------------------------------------------------------------------
+  Compilatore (-fstack-protector) genera valore random 8 byte.
+  Messo tra buffer e saved RBP.
+  Prima di ret: confronta con originale → diverso = abort().
+
+  Bypass:
+    - Leak del canary (con altro bug)
+    - Overflow che non tocca canary (raro)
+
+  Impossibile indovinare: 2^64 possibilità, cambia ogni esecuzione (ASLR).
+
+
+4. PIE (Position Independent Executable)
+--------------------------------------------------------------------------------
+  Codice relocabile, caricato a indirizzo casuale ogni esecuzione.
+  gcc -fPIE -pie -o prog prog.c
+
+  Senza PIE: codice sempre a 0x400000
+  Con PIE:   es. 0x55e8f3a00000 (diverso ogni volta)
+
+  Bypass:
+    - Info leak → calcola base address PIE
+    - Partial overwrite (ultimi byte return address)
+    - Brute force (solo fork-based senza exit su crash)
+
+
+5. FLOW EXPLOIT MODERNO
+--------------------------------------------------------------------------------
+  1. Trova buffer overflow
+  2. Leak canary (obbligatorio)
+  3. Leak indirizzo programma (bypass PIE)
+  4. Calcola indirizzo win() o gadget ROP
+  5. Payload: junk + canary + junk RBP + indirizzo target
+  6. ret → shell
+
+  Protezioni moderne: Canary + PIE + ASLR + NX + RELRO + FORTIFY
+  → serve almeno un info leak.
+
+
+6. ESEMPIO CON PWNTOOLS
+--------------------------------------------------------------------------------
+    from pwn import *
+    elf = ELF('./vuln')
+    p = process('./vuln')
+
+    # Fase 1: Leak canary
+    payload = b"A" * 32 + b"?"
+    p.sendlineafter(b"Inserisci il tuo input: ", payload)
+    canary = u64(p.recvline().split(b"?")[1][:8].ljust(8, b"\x00"))
+
+    # Fase 2: Leak PIE e calcola base
+    elf.address = pie_leak - elf.symbols['main']
+    win_addr = elf.symbols['win']
+
+    # Fase 3: Payload finale
+    payload = flat(b"A"*32, p64(canary), b"B"*8, p64(win_addr))
+    p.sendline(payload)
+    p.interactive()
+
+  Compilazione test:
+    gcc -o vuln vuln.c -fstack-protector-all -fPIE -pie -z noexecstack -O0 -g
+    checksec --file=vuln

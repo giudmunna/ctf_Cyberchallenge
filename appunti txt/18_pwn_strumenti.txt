@@ -1,0 +1,41 @@
+================================================================================
+STRUMENTI PWN - RIFERIMENTO RAPIDO
+================================================================================
+
+COMANDI ESSENZIALI
+--------------------------------------------------------------------------------
+  strings -t x nome_file     → stringhe con offset esadecimale
+  checksec                   → vulnerabilità/protezioni binario
+  ldd vuln                   → librerie dinamiche linkate
+  pwninit --no-patch-bin     → setup challenge pwn
+  cyclic / cyclic_find       → trova offset overflow (pwntools)
+
+  readelf                    → analisi ELF
+  man gcc                    → opzioni compilazione
+
+
+LIBC LOOKUP
+--------------------------------------------------------------------------------
+  https://libc.rip/
+  https://libc.blukat.me/
+  → identifica versione libc da leak di funzioni (es. puts)
+
+
+CONCETTI CHIAVE
+--------------------------------------------------------------------------------
+  Memory leak      → leak indirizzi per bypass ASLR/PIE
+  GOT              → Global Offset Table (tabella indirizzi funzioni)
+  PLT              → Procedure Linkage Table
+  srand()          → inizializza PRNG; senza srand(time(NULL)) sequenza fissa
+  rand()           → numeri pseudo-casuali
+
+  pwninit          → prepara ambiente challenge (libc, linker)
+  solve.py + R2     → workflow standard risoluzione
+
+
+CHECKSEC OUTPUT TIPICO
+--------------------------------------------------------------------------------
+  Stack: Canary found
+  NX:    enabled        → no shellcode su stack
+  PIE:   enabled        → indirizzi random
+  RELRO: Partial/Full   → protezione GOT

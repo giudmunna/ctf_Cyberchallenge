@@ -1,0 +1,130 @@
+================================================================================
+HTTP E RICHIESTE WEB (Python + Terminale)
+================================================================================
+
+1. NETCAT (TCP)
+--------------------------------------------------------------------------------
+  nc tcp.challs.olicyber.it 12210
+  sudo apt install netcat-openbsd
+
+  Flag con regex:
+    [\\D]{2}[0][a-z][^0-9][L][\\w]{4}[^a-pr-z]{3}[^\\d]{2}[\\d][b]
+    → flag{AB0c@LxY_9QQQZZ5b}
+
+
+2. GET SEMPLICE
+--------------------------------------------------------------------------------
+  Terminale:  curl http://web-01.challs.olicyber.it/
+              wget -qO- http://web-01.challs.olicyber.it/
+
+  Python:     import requests
+              response = requests.get(url)
+              print(response.text)
+
+
+3. PARAMETRI GET
+--------------------------------------------------------------------------------
+  URL: /path?param=value
+
+  Terminale:  curl "http://site/server-records?id=flag"
+  Python:     requests.get(url, params={"id": "flag"})
+
+
+4. HEADER PERSONALIZZATI
+--------------------------------------------------------------------------------
+  Terminale:  curl -H "X-Password: admin" http://site/flag
+  Python:     requests.get(url, headers={"X-Password": "admin"})
+
+
+5. CONTENT NEGOTIATION
+--------------------------------------------------------------------------------
+  curl -H "Accept: application/xml" http://site/users
+  requests.get(url, headers={"Accept": "application/xml"})
+
+
+6. COOKIE
+--------------------------------------------------------------------------------
+  Terminale:  curl -b "password=admin" http://site/flag
+  Python:     requests.get(url, cookies={"password": "admin"})
+
+
+7. SESSIONI
+--------------------------------------------------------------------------------
+  Python:
+    session = requests.Session()
+    session.get("http://site/token")
+    flag_response = session.get("http://site/flag")
+
+  Terminale:
+    curl -c cookies.txt http://site/token
+    curl -b cookies.txt http://site/flag
+
+
+8. RICHIESTE HEAD
+--------------------------------------------------------------------------------
+  curl -I http://site/
+  requests.head(url)  → solo header, no body
+
+
+9. METODI HTTP
+--------------------------------------------------------------------------------
+  Metodo   | Funzione
+  ---------|----------------------------------
+  GET      | Leggere risorsa (no modifica stato)
+  POST     | Inviare dati (form o JSON)
+  PUT      | Aggiornare risorsa
+  PATCH    | Modificare parzialmente
+  DELETE   | Cancellare
+  HEAD     | Come GET senza body
+  OPTIONS  | Metodi supportati (header Allow)
+
+  POST form-urlencoded:
+    requests.post(url, data={"username":"admin","password":"admin"})
+
+  POST JSON:
+    requests.post(url, json={"username":"admin","password":"admin"})
+
+
+10. CHALLENGE WEB 10 - X-METHOD HEADER
+--------------------------------------------------------------------------------
+  Errore sicurezza: server usa header controllato dall'utente invece di request.method.
+
+  Codice server:
+    method = request.headers.get("X-Method", "GET")
+    if method not in ("GET", "HEAD", "OPTIONS"):
+        response.headers["X-Flag"] = environ["FLAG"]
+
+  Soluzione:
+    curl -i http://web-10.challs.olicyber.it/ -H "X-Method: PUT"
+
+  Flusso:
+    1. OPTIONS → Allow: HEAD, OPTIONS, GET
+    2. Metodo non supportato (PUT/PATCH) via X-Method
+    3. Flag nell'header X-Flag
+
+
+11. CSRF TOKEN
+--------------------------------------------------------------------------------
+  Token usa-e-getta anti-CSRF, si aggiorna dopo ogni richiesta.
+  Non inviato automaticamente dal browser → va allegato esplicitamente.
+
+  Pattern Python:
+    session = requests.Session()
+    login = session.post(url_login, json=data)
+    csrf_token = login.json()["csrf_token"]
+    # ogni richiesta successiva usa token aggiornato dalla risposta precedente
+
+
+12. RIEPILOGO COMANDI
+--------------------------------------------------------------------------------
+  Azione              | Terminale                    | Python
+  --------------------|------------------------------|---------------------------
+  GET                 | curl URL                     | requests.get(URL)
+  Parametri GET       | curl "URL?p=v"               | requests.get(URL, params={})
+  Header              | curl -H "H: V"               | requests.get(URL, headers={})
+  Cookie              | curl -b "n=v"                | requests.get(URL, cookies={})
+  Sessione            | curl -c/-b file              | requests.Session()
+  HEAD                | curl -I URL                  | requests.head(URL)
+  POST form           | curl -X POST -d "k=v" URL    | requests.post(url, data={})
+  POST JSON           | curl -H "Content-Type: ..."  | requests.post(url, json={})
+  OPTIONS             | curl -X OPTIONS URL          | requests.options(URL)

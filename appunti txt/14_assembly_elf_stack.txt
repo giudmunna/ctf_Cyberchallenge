@@ -1,0 +1,127 @@
+================================================================================
+ASSEMBLY, ELF E STACK
+================================================================================
+
+1. PIPELINE DI COMPILAZIONE
+--------------------------------------------------------------------------------
+  1. Preprocessing  → gcc -E hello.c     (macro, #include, commenti)
+  2. Compilation    → gcc -S hello.c     (codice assembly)
+  3. Assembly       → gcc -c hello.c     (object file .o)
+  4. Linking        → gcc -o hello hello.o (eseguibile)
+
+  Static linking:  librerie nel binario (grande, indipendente)
+  Dynamic linking: librerie caricate al runtime (es. libc.so, piccolo)
+
+
+2. FORMATO ELF (Linux)
+--------------------------------------------------------------------------------
+  Contiene: ELF Header, Program Header, Sections, Section Header
+
+  Sezioni importanti:
+    .text    → codice macchina
+    .data    → variabili globali inizializzate (int x = 10)
+    .bss     → variabili globali non inizializzate
+    .rodata  → dati read-only (stringhe printf)
+    .symtab  → tabella simboli (funzioni, variabili)
+
+
+3. REGISTRI x86-32
+--------------------------------------------------------------------------------
+  Registro | Funzione
+  ---------|-------------
+  EAX      | Accumulator
+  EBX      | Base
+  ECX      | Counter
+  EDX      | Data
+  ESP      | Stack pointer
+  EBP      | Frame pointer
+
+  Sub-registri: EAX(32) → AX(16) → AL/AH(8)
+
+
+4. ISTRUZIONI ASSEMBLY
+--------------------------------------------------------------------------------
+  mov eax, 5     → carica 5 in eax
+  push eax       → mette eax nello stack
+  pop eax        → rimuove da stack
+  add eax, 1     → eax += 1
+  sub eax, 2     → eax -= 2
+  xor eax, eax   → azzera eax
+  jmp label      → salto incondizionato
+  cmp eax, 1     → confronta
+  je label       → salta se uguale
+
+
+5. LAYOUT MEMORIA
+--------------------------------------------------------------------------------
+  HIGH ADDRESS
+  -------------
+  stack        ← cresce verso il basso (indirizzi decrescenti)
+  -------------
+  heap
+  -------------
+  bss
+  -------------
+  data
+  -------------
+  code
+  LOW ADDRESS
+
+
+6. STACK (LIFO - Last In First Out)
+--------------------------------------------------------------------------------
+  push A, push B, push C → stack: C, B, A (top)
+  pop → restituisce C
+
+  ESP punta all'ultimo elemento.
+  push eax → ESP = ESP - 4, poi salva valore.
+
+  Stack frame (per funzione):
+    - arguments
+    - return address
+    - old EBP
+    - local variables
+
+  Esempio sum(3,4):
+    Stack (dal basso): b, a, return address, old ebp, local c
+
+  EBP per accedere alle variabili:
+    EBP + 8  → argument 1
+    EBP + 12 → argument 2
+    EBP - 4  → local variable
+
+
+7. CHIAMATA FUNZIONE
+--------------------------------------------------------------------------------
+  1. push argomenti (push b, push a)
+  2. call funzione (salva return address)
+  3. push ebp; mov ebp, esp; sub esp, localsize
+  4. ritorno: mov esp, ebp; pop ebp; ret
+
+
+8. x86-64
+--------------------------------------------------------------------------------
+  Primi 6 parametri nei registri: RDI, RSI, RDX, RCX, R8, R9
+  Restanti nello stack.
+
+
+9. HEAP vs STACK
+--------------------------------------------------------------------------------
+  Stack: automatico, veloce, locale alla funzione
+  Heap:  malloc()/free(), manuale, più lento, globale
+
+    int *p = malloc(100);
+    free(p);
+
+
+10. BUFFER OVERFLOW (BASE)
+--------------------------------------------------------------------------------
+    char buf[16];
+    gets(buf);  // PERICOLOSO: nessun controllo lunghezza
+
+  Input > 16 byte sovrascrive:
+    buffer → canary → saved RBP → return address
+
+  Controllo return address = controllo del programma.
+
+  Debug: gcc -g program.c (info debug nel ELF)

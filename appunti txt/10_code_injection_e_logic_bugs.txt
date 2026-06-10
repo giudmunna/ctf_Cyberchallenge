@@ -1,0 +1,71 @@
+================================================================================
+CODE INJECTION E LOGIC VULNERABILITIES
+================================================================================
+
+1. CODE INJECTION
+--------------------------------------------------------------------------------
+  Codice iniettato eseguito dall'interprete app (non shell).
+  Sink: eval(), assert(), include()
+
+  PHP Include pitfalls:
+    include($_GET['file']);  → LFI/RFI
+
+  RCE via:
+    - Upload PHP (<?php ?>) + include
+    - File poisoning: log/cache con <?php system($_GET['c']); ?>
+    - Upload .php in dir executable senza check estensione
+
+  Payload minimali:
+    <?php eval($_GET['c']); ?>  → evita funzioni disabilitate
+    get_defined_functions()     → elenca funzioni abilitate
+
+
+2. MITIGAZIONI
+--------------------------------------------------------------------------------
+  - Non passare input utente a sink dinamici
+  - Whitelist + escapeshellarg() (PHP)
+  - Sandbox (ma escapabile)
+
+
+3. LOGIC VULNERABILITIES
+--------------------------------------------------------------------------------
+  Flaws nel design → comportamenti inattesi.
+  Basate su assunzioni errate sull'utente.
+
+  Tipi:
+    - Access control issues
+    - Wrong user behavior assumptions
+    - Flawed input handling
+
+
+4. ACCESS-CONTROL VULNERABILITIES
+--------------------------------------------------------------------------------
+  Unprotected Functionality: admin API senza check privilegi.
+
+  Test: usa senza auth; matrix con utenti multi-privilegio (AuthMatrix Burp).
+
+  Bypass:
+    - Metodi alternativi (GET/POST)
+    - Path normalization: /api/user/../admin
+    - Framework tricks: /path.json (Rails)
+
+
+5. IDOR (Insecure Direct Object Reference)
+--------------------------------------------------------------------------------
+  Riferimento diretto a oggetti senza auth.
+
+  Esempio Vimeo:
+    https://vimeo.com/forgot_password/[user_id]/[token]
+    → cambia user_id con token valido per hijack
+
+  Rilevamento: modifica parametri ID/reference nei request.
+
+
+6. INCORRECT INPUT HANDLING
+--------------------------------------------------------------------------------
+  App assume validazione client-side, attacker invia raw request.
+
+  Esempio Upserve.com:
+    "quantity": -1 nel carrello → sconto (prezzo sottratto dal totale)
+
+  Regola: SEMPRE validare server-side!

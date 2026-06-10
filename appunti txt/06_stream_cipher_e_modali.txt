@@ -1,0 +1,56 @@
+================================================================================
+STREAM CIPHER E MODALITÀ OPERATIVE
+================================================================================
+
+1. PROBLEMA ECB (Electronic CodeBook)
+--------------------------------------------------------------------------------
+  Stessi blocchi plaintext → stessi blocchi ciphertext.
+  Struttura immagine preservata (es. pinguino leak).
+
+
+2. ECB ORACLE ATTACK
+--------------------------------------------------------------------------------
+  Oracolo: C = ECB(key, P||S)
+  Recupera S byte-per-byte:
+    - Invia b-1 byte fissi
+    - Bruteforce ultimo byte per match ciphertext
+    - Avanza progressivamente
+  Costo: 256×16 vs 2^128 per chiave AES
+
+
+3. PADDING PKCS#5/7
+--------------------------------------------------------------------------------
+  Aggiunge k byte con valore k.
+  Esempio: 3 byte mancanti → 03 03 03
+
+
+4. CBC (Cipher Block Chaining)
+--------------------------------------------------------------------------------
+  C1 = Ek(IV ⊕ P1)
+  Ci = Ek(Ci-1 ⊕ Pi)
+
+  IV random, pubblico, unico per cifratura.
+
+  Vulnerabilità:
+    - IV=key: invia BBBBBB → P1⊕P2⊕B = key
+    - Padding Oracle: oracolo "padding OK/NO" → decifra byte-per-byte
+    - Bitflipping: modifica Ci → controlla Pi+1 (sacrifica Pi)
+
+
+5. CTR (Counter Mode)
+--------------------------------------------------------------------------------
+  Block cipher come PRNG: nonce||counter → keystream → XOR plaintext
+  Nessun padding, malleabile diretto.
+
+
+6. CHACHA20
+--------------------------------------------------------------------------------
+  Stream cipher nativo (2008), ARX (Add/Rotate/XOR).
+  Matrice 4×4: costanti | chiave 256b | counter, 20 round.
+
+
+7. VULNERABILITÀ STREAM
+--------------------------------------------------------------------------------
+  - Nonce reuse: C1⊕C2 = P1⊕P2
+  - Bitflipping: diretto su ciphertext
+  - Length leak: lunghezza plaintext visibile

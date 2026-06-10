@@ -1,0 +1,55 @@
+================================================================================
+RADARE2 E ANALISI BINARI
+================================================================================
+
+1. WORKFLOW RADARE2 (CRACKME)
+--------------------------------------------------------------------------------
+  1. r2 -d crackme          # debug mode
+  2. aaa                    # analisi completa
+  3. afl | grep strcmp      # trova chiamate strcmp
+  4. s sym.check_pwd        # vai alla funzione
+  5. V                      # visual mode (disasm + registri)
+  6. db 0x401123            # breakpoint su call strcmp
+  7. dc                     # continue fino a breakpoint
+  8. dr rdi                 # puntatore password input utente
+  9. px 32 @ rdi            # dump input utente
+  10. dr rsi                # puntatore password corretta
+  11. px 32 @ rsi            # dump password reale → flag
+  12. ood                   # riavvia per test
+
+
+2. DEBUG STRCMP
+--------------------------------------------------------------------------------
+  dr rdi = 0x7fffffffde50  ← input utente
+  dr rsi = 0x55555575a018  ← password corretta
+  px 32 @ rsi → ASCII della password
+
+  Il binario applica byte[i] ^= i (XOR con indice).
+  Input XORato con 0-23 deve matchare.
+
+
+3. COMANDI UTILI
+--------------------------------------------------------------------------------
+  px 64 @ rsp       # dump stack
+  ps @ rsp          # stringhe nello stack
+  dr=rax=0xdeadbeef # patch registro
+  pdf @ main        # disassembla funzione
+  Vpp               # 4 pannelli: disasm/registri/stack/graph
+  q!                # esci salvando session
+
+
+4. PWNTOOLS PER CRACKME
+--------------------------------------------------------------------------------
+    from pwn import *
+    r = process('./crackme')
+    r.sendline(b'flagMcNabRath')
+    r.interactive()
+
+
+5. STRUMENTI CORRELATI
+--------------------------------------------------------------------------------
+  readelf           → analisi struttura ELF
+  strings -t x file → stringhe con offset hex
+  checksec          → protezioni binario (PIE, Canary, NX, RELRO)
+  ldd vuln          → librerie dinamiche linkate
+  man gcc           → opzioni compilazione

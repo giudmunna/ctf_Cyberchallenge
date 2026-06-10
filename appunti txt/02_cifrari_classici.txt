@@ -1,0 +1,106 @@
+================================================================================
+CIFRARI CLASSICI
+================================================================================
+
+1. CIFRARIO DI CESARE (SOSTITUZIONE)
+--------------------------------------------------------------------------------
+Sposta ogni lettera di k posizioni nell'alfabeto.
+
+  Formula: C = (P + k) mod 26    (A=0, B=1, ..., Z=25)
+  Esempio: "attack" → "dwwdfn" (k=3)
+
+  Debolezza: solo 26 chiavi possibili → attacco esaustivo facile.
+
+
+2. CIFRARI A SCORRIMENTO (SHIFT)
+--------------------------------------------------------------------------------
+  Generalizzazione di Cesare con shift k (0-25).
+  Encryption: ci = (pi + k) mod 26
+  Decryption: mi = (ci - k) mod 26
+
+
+3. MONOALFABETICI vs POLIALFABETICI
+--------------------------------------------------------------------------------
+  MONOALFABETICI (es. shift):
+    - Stessa sostituzione per tutto il testo
+    - Debole: mantiene frequenze lettere (E~12%, T~9% in inglese)
+    - Attacco: analisi frequenze, parole comuni ("of", "the")
+
+  POLIALFABETICI (es. Vigenère):
+    - Usano più alfabeti per mascherare frequenze
+
+
+4. CIFRARIO DI VIGENÈRE
+--------------------------------------------------------------------------------
+  Chiave ripetuta sotto il plaintext.
+
+  Esempio:
+    Plain:  tellhimaboutme
+    Key:    cafecafecafeca
+    Cipher: veqpjiredozxoe
+
+  Formula: ci = (pi + ki) mod 26
+
+  Forza: spazio chiavi enorme (26^lunghezza_chiave)
+  Debolezze:
+    - Chiave ripetuta → Kasiski per trovare lunghezza
+    - Chiavi prevedibili ("QWE", nomi)
+    - Struttura messaggi noti
+
+
+5. CIFRARIO PLAYFAIR
+--------------------------------------------------------------------------------
+  Cifratura manuale su griglia 5x5.
+
+  Setup:
+    - Parola chiave (es. PLANE) nella griglia
+    - Riempi spazi con resto alfabeto (I e J condividono casella)
+
+  Funziona su COPPIE di lettere (digrammi), non singole lettere.
+
+  Regole di decifratura:
+    - Rettangolo  → sostituisci con angoli opposti sulla stessa riga
+    - Stessa riga → lettere immediatamente a sinistra
+    - Stessa colonna → lettere immediatamente sopra
+
+  Esempio: CG → TH, KR → IS, LA → PL
+  Risultato: "THIS IS PLAYFAIR CIPHER YOU FOUND IT"
+
+
+6. CIFRARIO DI BACON (STEGANOGRAFIA)
+--------------------------------------------------------------------------------
+  Nasconde messaggio in testo apparentemente normale con due simboli (A/B).
+
+  Caratteristiche:
+    - Ogni lettera = sequenza di ESATTAMENTE 5 caratteri
+    - Lunghezza totale divisibile per 5
+    - Può usare: maiuscole/minuscole, grassetto/normale, 0/1, X/O
+
+  Esempio alfabeto:
+    A=aaaaa  B=aaaab  C=aaaba  ...  I/J=abaaa  U/V=baaaa
+
+  Esercizio risolto:
+    Input: AAAABAAAAAAAABAABBBAABBABABAAABAABABAABAABBBABAABBAAAAABAABABAABBBBAAA
+    Tool: CyberChef (auto-detect Bacon)
+    Flag: flag{BACONISSOTASTY}
+
+
+7. TRASPOSIZIONE (PERMUTAZIONE)
+--------------------------------------------------------------------------------
+  Cambia ORDINE delle lettere, non il contenuto.
+
+  Tipi:
+    - Diagonale
+    - Rail Fence (zigzag su binari)
+    - Colonnare (scrivi in righe, leggi per colonne con chiave)
+
+  Esercizio trasposizione a blocchi:
+    Cifrato: TCICmI_{_d343_m4}s!s
+    Blocchi da 4: TCIC | mI_{ | _d34 | 3_m4 | }s!s
+    Chiave riordinamento: [1, 3, 2, 0]
+    Risultato: CCIT{I_m4d3_4_m3ss!}
+
+  Metodo:
+    1. Conta caratteri → divisibili in blocchi uguali?
+    2. Cerca parola probabile (CCIT{, FLAG{) nel primo blocco
+    3. Applica stessa regola al resto

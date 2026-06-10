@@ -1,0 +1,77 @@
+================================================================================
+CIFRARI A BLOCCO: DES, 3DES, AES
+================================================================================
+
+1. STRUTTURA GENERALE
+--------------------------------------------------------------------------------
+  - Crittano messaggi di lunghezza fissa (blocksize: 64 o 128 bit)
+  - Key schedule genera subchiavi da chiave master
+  - Funzione di round F ripetuta più volte
+
+
+2. CONCETTI BASE (PyCryptodome)
+--------------------------------------------------------------------------------
+  Plaintext  → testo normale, convertito in bytes con .encode()
+  Chiave     → bytes.fromhex("0dc89661bf3c4673")
+  IV         → Initialization Vector, es. b"\x00" * 8 (evita stesso ciphertext)
+  Padding    → PKCS#7 / X9.23 per riempire blocchi incompleti
+
+  Pattern universale challenge crypto:
+    1. bytes.fromhex()     → converti hex in bytes
+    2. .encode()           → stringa in bytes
+    3. DES.new() / AES.new() / ChaCha20.new()
+    4. encrypt() / decrypt()
+    5. .hex()              → output in esadecimale
+
+
+3. DES (Data Encryption Standard)
+--------------------------------------------------------------------------------
+  - Blocchi: 64 bit, Chiave: 56 bit, 16 round
+  - Rete Feistel: R(x,y,k) = (y, x ⊕ F(y,k))
+  - Componenti: espansione, XOR subchiave, 8 S-box, permutazione
+
+  Script DES CBC:
+    from Crypto.Cipher import DES
+    from Crypto.Util.Padding import pad
+    key = bytes.fromhex("0dc89661bf3c4673")
+    plaintext = "testo".encode()
+    iv = b"\x00" * 8
+    padded = pad(plaintext, 8, style="x923")
+    cipher = DES.new(key, DES.MODE_CBC, iv)
+    ciphertext = cipher.encrypt(padded)
+
+  Debolezze:
+    - Chiavi 56 bit → brute-force in ore
+    - Weak keys: E(k,E(k,m)) = m
+    - Semi-weak keys
+
+
+4. 3DES
+--------------------------------------------------------------------------------
+  E_3DES(m, k1, k2, k3) = E_k1(D_k2(E_k3(m)))
+  168 bit totali, compatibile con DES se k1=k2=k3
+  Attacco Meet-in-the-Middle riduce sicurezza a ~57 bit
+
+
+5. AES (Advanced Encryption Standard)
+--------------------------------------------------------------------------------
+  - Blocchi: 128 bit, Chiavi: 128/192/256 bit
+  - 10/12/14 round, Substitution-Permutation Network (SPN)
+  - State 4x4 byte, round: AddRoundKey, SubBytes, ShiftRows, MixColumns
+
+  Confronto:
+    Algoritmo | Blocco | Chiave
+    DES       | 8 byte | 8 byte
+    AES       | 16 byte| 16/24/32 byte
+
+
+6. CHACHA20 (STREAM CIPHER)
+--------------------------------------------------------------------------------
+  plaintext XOR keystream = ciphertext
+  Cifrare e decifrare quasi identici.
+
+    from Crypto.Cipher import ChaCha20
+    key = bytes.fromhex("...")
+    nonce = bytes.fromhex("...")
+    cipher = ChaCha20.new(key=key, nonce=nonce)
+    plaintext = cipher.decrypt(ciphertext)

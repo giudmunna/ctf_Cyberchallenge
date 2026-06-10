@@ -1,0 +1,99 @@
+================================================================================
+CRITTOGRAFIA - TEORIA FONDAMENTALE
+================================================================================
+
+1. RUOLO DELLA CRITTOGRAFIA
+--------------------------------------------------------------------------------
+La crittografia protegge la comunicazione segreta quando ci sono oppositori che
+possono intercettare i messaggi. Garantisce:
+
+  - Confidenzialità    → solo i destinatari leggono il messaggio
+  - Integrità          → il messaggio non è alterato
+  - Autenticazione     → verifica dell'identità
+  - Non ripudiabilità  → non si può negare di aver inviato il messaggio
+
+Dove si trova: hashing password, transazioni carta, WiFi, dischi cifrati,
+aggiornamenti firmati, Bitcoin.
+
+
+2. TERMINI CHIAVE
+--------------------------------------------------------------------------------
+  Plaintext (testo in chiaro)     → messaggio leggibile
+  Ciphertext (testo cifrato)      → messaggio incomprensibile
+  Algoritmo di encryption           → trasforma plaintext in ciphertext
+  Algoritmo di decryption           → inverte il processo
+  Chiave crittografica              → parametro segreto che guida la trasformazione
+  Schema di cifratura               → insieme di encryption + decryption
+
+  Formula: Dec(Enc(messaggio, chiave)) = messaggio
+
+
+3. TIPI DI CRITTOGRAFIA
+--------------------------------------------------------------------------------
+  SIMMETRICA (chiave condivisa)
+    - Stessa chiave per cifrare e decifrare
+    - Problema: come condividerla in sicurezza?
+    - Algoritmi: DES, AES, ChaCha20
+    - Operazioni: sostituzioni, trasposizioni, a blocchi, a flusso
+
+  ASIMMETRICA (chiave pubblica/privata)
+    - Chiave pubblica per cifrare/verificare (nota a tutti)
+    - Chiave privata per decifrare/firmare (segreta)
+    - Risolve distribuzione chiavi e firme digitali
+    - Algoritmo principale: RSA
+
+
+4. SCHEMA SIMMETRICO (3 ALGORITMI)
+--------------------------------------------------------------------------------
+  Gen → genera la chiave k
+  Enc → prende k e plaintext, produce ciphertext
+  Dec → prende k e ciphertext, ripristina plaintext
+
+
+5. CRITTOANALISI
+--------------------------------------------------------------------------------
+Campo che studia la robustezza degli algoritmi di cifratura.
+
+  Tipi di attacco:
+    - Analitico   → rompe la chiave senza provare tutte le combinazioni
+    - Brute-force → prova tutte le chiavi possibili
+
+  Modelli di attacco (livelli di conoscenza dell'attaccante):
+    - Ciphertext only     → solo ciphertext
+    - Known plaintext     → coppie <plaintext, ciphertext>
+    - Chosen plaintext    → sceglie plaintext, vede ciphertext
+    - Chosen ciphertext   → sceglie ciphertext, vede plaintext
+    - Chosen text         → entrambi
+
+  Obiettivo: dedurre la chiave o il plaintext.
+
+
+6. PRINCIPIO DI KERCKHOFFS
+--------------------------------------------------------------------------------
+  - L'algoritmo è PUBBLICO (l'attaccante lo conosce)
+  - Solo la CHIAVE è segreta
+  - Vantaggi: facile cambiare chiave, standardizzazione, validazione pubblica
+  - È più facile tenere segreta una chiave che un intero algoritmo
+
+
+7. SICUREZZA
+--------------------------------------------------------------------------------
+  Un cifrario è sicuro se:
+    - Solo mittente e destinatario hanno la chiave
+    - L'attaccante con ciphertext non deduce plaintext/chiave
+
+  Livelli di sicurezza:
+    - Incondizionale    → impossibile rompere anche con potenza infinita
+    - Computazionale    → impossibile con risorse limitate (tempo > età universo)
+
+  Principi di Shannon:
+    - Confusione  → relazione ciphertext-chiave complessa
+    - Diffusione  → ogni bit ciphertext dipende da ogni bit plaintext
+    - Effetto valanga → cambia 1 bit input → ~50% bit output cambiano
+
+
+8. RICONOSCERE DATI IN HEX
+--------------------------------------------------------------------------------
+  Se vedi numeri mixati con lettere (A-F), probabilmente è esadecimale.
+  Esempio: 666c61677b68337834646563696d616c5f63346e5f62335f41424144424142457d
+  Decodificato: flag{h3x4decimal_c4n_b3_ABADABABE}

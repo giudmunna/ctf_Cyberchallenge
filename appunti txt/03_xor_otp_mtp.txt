@@ -1,0 +1,89 @@
+================================================================================
+XOR, ONE-TIME PAD (OTP) E MANY-TIME PAD (MTP)
+================================================================================
+
+1. OPERAZIONE XOR (⊕)
+--------------------------------------------------------------------------------
+  Tabella verità:
+    A | B | A⊕B
+    0 | 0 |  0
+    0 | 1 |  1
+    1 | 0 |  1
+    1 | 1 |  0
+
+  Proprietà:
+    - A ⊕ 0 = A        (identità)
+    - A ⊕ A = 0        (auto-inverso)
+    - Commutativa e associativa
+    - Effetto cascata: cambia 1 bit → ~50% bit output cambiano
+
+
+2. CIFRARIO XOR
+--------------------------------------------------------------------------------
+  Encryption: ci = mi ⊕ ki
+  Decryption: mi = ci ⊕ ki  (stessa operazione!)
+
+  Debolezze:
+    - Chiave fissa/ripetuta → analisi frequenze
+    - Known-plaintext → k = m ⊕ c
+    - Malleabile → modifica c cambia m prevedibilmente
+
+
+3. ONE-TIME PAD (OTP) - SICUREZZA PERFETTA
+--------------------------------------------------------------------------------
+  Requisiti:
+    - Chiave random, lunga ≥ messaggio
+    - Mai riutilizzata (usa-e-getta)
+
+  Formula: c = m ⊕ k,  m = c ⊕ k
+
+  Perfetto (Shannon): ciphertext uniforme, zero info leak.
+  Impraticabile: chiave enorme, condivisione sicura difficile.
+
+
+4. MANY-TIME PAD (MTP) - ATTACCO
+--------------------------------------------------------------------------------
+  Se riusi la stessa chiave k:
+    c1 = m1 ⊕ k
+    c2 = m2 ⊕ k
+    c1 ⊕ c2 = m1 ⊕ m2  → sfrutta statistiche del linguaggio
+
+  Flag risolta: flag{M4ny_71m3_P4D_N1gH7m4r3}
+
+
+5. CHALLENGE XOR - SOLUZIONI
+--------------------------------------------------------------------------------
+
+  XOR 1 (due ciphertext, stessa chiave):
+    m1 = "158bbd7ca876c60530ee0e0bb2de20ef8af95bc60bdf"
+    m2 = "73e7dc1bd30ef6576f883e79edaa48dcd58e6aa82aa2"
+    b1 = bytes.fromhex(m1)
+    b2 = bytes.fromhex(m2)
+    res = bytes([x ^ y for x, y in zip(b1, b2)])
+    print(res.decode())
+
+  XOR 2 (single-byte key brute force):
+    cipher_hex = "104e137f425954137f74107f525511457f5468134d7f146c4c"
+    ct = bytes.fromhex(cipher_hex)
+    for k in range(256):
+        pt = bytes([b ^ k for b in ct])
+        try:
+            s = pt.decode('utf-8')
+            print(k, s)
+        except UnicodeDecodeError:
+            continue
+
+  XOR 3 (MTP con chiave lunga):
+    Prova combinazioni manualmente con messaggi noti.
+    Key risultante in hex (lungo).
+
+
+6. SCRIPT XOR CON INDICI (CRACKME)
+--------------------------------------------------------------------------------
+    data = [0x66,0x6f,0x63,0x64,0x7f,0x62,0x36,0x58,...]
+    flag_bytes = []
+    for i in range(24):
+        flag_bytes.append(data[i] ^ i)
+    flag = ''.join(chr(b) for b in flag_bytes if 0x20 < b < 0x7f)
+    print(f"flag{{{flag}}}")
+    # Output: flag{flagMcNabRath}

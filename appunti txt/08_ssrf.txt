@@ -1,0 +1,100 @@
+================================================================================
+SSRF - SERVER-SIDE REQUEST FORGERY
+================================================================================
+
+1. DEFINIZIONE
+--------------------------------------------------------------------------------
+  L'app web fa richieste HTTP per conto dell'utente, ma TU controlli la
+  destinazione. Il server diventa il tuo proxy interno.
+
+  Esempio vulnerabile (PHP):
+    $url = $_GET['url'];
+    echo file_get_contents($url);
+
+  Input: http://127.0.0.1/flag → il server va a localhost PER TE.
+
+
+2. PERCHÉ È PERICOLOSO
+--------------------------------------------------------------------------------
+  - Leggere file/servizi interni
+  - Port scanning interno (127.0.0.1:3306 MySQL)
+  - Cloud metadata (169.254.169.254 → AWS keys)
+  - Bypass firewall (il server ha privilegi interni)
+
+
+3. LIVELLI CTF E BYPASS
+--------------------------------------------------------------------------------
+  Livello | Protezione              | Bypass
+  --------|-------------------------|----------------------------------
+  1       | Nessuna                 | http://localhost/flag
+  2       | ['localhost','127.0.0.1']| http://0.0.0.0/flag
+  3       | CIDR 127.0.0.1/8        | http://127-0-0-1.com/flag
+
+
+4. BYPASS 0.0.0.0 (LIVELLO 2)
+--------------------------------------------------------------------------------
+  Codice vulnerabile:
+    $host = $parsed['host'];
+    if(in_array($host, ['localhost', '127.0.0.1']))
+        die('Not a valid URL');
+
+  Flusso attacco:
+    1. Input: http://0.0.0.0/get_flag.php
+    2. parse_url() → host = "0.0.0.0" ✓
+    3. in_array("0.0.0.0", ['localhost','127.0.0.1']) → FALSE ✓ PASSA
+    4. file_get_contents() → risolto come 127.0.0.1 internamente → FLAG
+
+  Lezione: blocklist incompleta = vulnerabilità!
+  in_array() controlla stringhe esatte, non IP equivalenti.
+
+
+5. BYPASS DNS (LIVELLO 3)
+--------------------------------------------------------------------------------
+  http://127-0-0-1.com/get_flag.php
+
+  Flusso:
+    1. gethostbyname('127-0-0-1.com') → 127.0.0.1
+    2. "Non è localhost letterale" → PASSA
+    3. file_get_contents() → localhost/flag → FLAG
+
+
+6. DNS REBINDING (localtest.me)
+--------------------------------------------------------------------------------
+  localtest.me risolve sempre a 127.0.0.1 ma il nome NON è "127.0.0.1".
+
+  Sequenza:
+    1. ?url=http://localtest.me/get_flag.php
+    2. Filtro PHP: host = "localtest.me" ≠ 127.0.0.1 → PASSA
+    3. DNS risolve → 127.0.0.1
+    4. Connessione a localhost → FLAG
+
+  Perché 0/2130706433 davano errore 400:
+    Header Host: 0 o Host: 2130706433 → Nginx rifiuta (non è dominio valido)
+    Header Host: localtest.me → accettato
+
+  Difesa corretta:
+    1. Risolvi DNS del dominio
+    2. Controlla se IP risultante è privato/locale
+    3. Connetti all'IP verificato, non al nome dominio
+
+
+7. BASIC SSRF - CHALLENGE WEB 5
+--------------------------------------------------------------------------------
+  Target: http://ssrf1.challs.cyberchallenge.it/get_flag.php
+  Sintomo: "Only localhost allowed" su accesso diretto
+
+  Codice vulnerabile:
+    echo file_get_contents($_GET['url']);
+    - FILTER_VALIDATE_URL: URL formattato
+    - Solo http/https
+    - NON controlla l'host!
+
+  Payload:
+    http://ssrf1.challs.cyberchallenge.it/?url=http://127.0.0.1/get_flag.php
+
+  Bypass alternativi se 127.0.0.1 filtrato:
+    http://localhost/get_flag.php
+    http://2130706433/get_flag.php      (decimale)
+    http://0/get_flag.php
+    http://0.0.0.0/get_flag.php
+    http://127.1/get_flag.php
