@@ -1,1 +1,1 @@
-Template per le jeopardy di fine corso e consigni mirati per la maggiorparte delle challenge
+Template per le jeopardy di fine corso e consigli mirati per la maggior parte delle challenge
